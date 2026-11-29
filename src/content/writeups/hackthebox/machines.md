@@ -7,4 +7,5 @@ draft: false
 ---
 
 - [DoubleTake](./machines/doubletake)
+- [Odori](./machines/odori)
 - [Support](./machines/support)
