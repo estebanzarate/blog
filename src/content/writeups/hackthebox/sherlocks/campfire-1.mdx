@@ -1,0 +1,168 @@
+---
+type: writeup
+title: Campfire-1
+description: En este juego de Sherlock para principiantes, los jugadores examinarán los registros y artefactos del controlador de dominio, así como los artefactos de los endpoints desde donde se originó la actividad de ataque Kerberoast. Aprenderán qué buscar para identificar la actividad de ataque Kerberoast y evitar falsos positivos debido a la complejidad de Active Directory.
+lang: es
+draft: false
+featured: false
+image: ../../../../images/writeups/hackthebox/sherlocks/campfire-1/campfire-1.png
+platform: hackthebox
+url: https://app.hackthebox.com/sherlocks/Campfire-1
+difficulty: veryeasy
+os: windows
+hints: []
+tags: []
+---
+
+Alonzo Spotted Weird files on his computer and informed the newly assembled SOC Team. Assessing the situation it is believed a Kerberoasting attack may have occurred in the network. It is your job to confirm the findings by analyzing the provided evidence.
+
+You are provided with:
+
+1. Security Logs from the Domain Controller
+2. PowerShell-Operational Logs from the affected workstation
+3. Prefetch Files from the affected workstation
+
+## Task 1
+
+<Callout type="question" title="Task 1">
+  Analyzing Domain Controller Security Logs, can you confirm the UTC date & time
+  when the kerberoasting activity occurred?
+</Callout>
+
+<Callout type="hint" title="Hint">
+  In Security Logs, Filter for Event ID 4769. Now Look for any event where the
+  service name is NOT( krbtgt or ends with $ (For e.g DC01$ ) ). The ticket type
+  should be 0x17 which is for RC4 type encryption. The failure code should be
+  0x0. The event that matches all the above conditions is the event detailing
+  information about the kerberoasting attack activity.
+</Callout>
+
+Filtré por el evento `4769` y verifiqué que se cumplan todas las condiciones que se indican en la pista. Tratando de entender por qué en la pista pide buscar donde el nombre del servicio cumpla ciertas condiciones encontré que si en el `ServiceName` apareciera `krbtgt` significa que el equipo está renovando o validando un ticket. Si apareciera una cuenta de equipo (termina en $) indica una conexión a esa computadora. Si el `TicketEncryptionType` es `0x17` es porque un atacante envía una solicitud modificada pidiendo explícitamente que el ticket se entregue cifrado en 0x17 (RC4 que es extremadamente rápido de romper mediante fuerza bruta). El código `0x0` en el campo `FailureCode` significa que la solicitud del ticket Kerberos fue exitosa y que el controlador de dominio le entregó efectivamente el ticket al usuario.
+
+![Task 1](@images/writeups/hackthebox/sherlocks/campfire-1/task1.png)
+
+<Callout type="success" title="UTC date & time">
+  2024-05-21 03:18:09
+</Callout>
+
+## Task 2
+
+<Callout type="question" title="Task 2">
+  What is the Service Name that was targeted?
+</Callout>
+
+<Callout type="hint" title="Hint">
+  Look for the service name in the Relevant Event identified.
+</Callout>
+
+En el mismo evento en el campo `ServiceName` está el nombre del servicio objetivo.
+
+![Task 2](@images/writeups/hackthebox/sherlocks/campfire-1/task2.png)
+
+<Callout type="success" title="Service Name">
+  MSSQLService
+</Callout>
+
+## Task 3
+
+<Callout type="question" title="Task 3">
+  It is really important to identify the Workstation from which this activity
+  occurred. What is the IP Address of the workstation?
+</Callout>
+
+<Callout type="hint" title="Hint">
+  Look for the Client IP Address in the Relevant Event identified.
+</Callout>
+
+En el mismo evento, el campo IpAddress contiene la dirección IP desde donde se originó la solicitud del ticket de servicio.
+
+![Task 3](@images/writeups/hackthebox/sherlocks/campfire-1/task3.png)
+
+<Callout type="success" title="IP Address">
+  172.17.79.129
+</Callout>
+
+## Task 4
+
+<Callout type="question" title="Task 4">
+  Now that we have identified the workstation, a triage including PowerShell
+  logs and Prefetch files are provided to you for some deeper insights so we can
+  understand how this activity occurred on the endpoint. What is the name of the
+  file used to Enumerate Active directory objects and possibly find
+  Kerberoastable accounts in the network?
+</Callout>
+
+<Callout type="hint" title="Hint">
+  Use PowerShell logs and filter for event ID 4104. We can see all the contents
+  of the script executed and its name as well.
+</Callout>
+
+Busqué de qué se trata el evento `4104` y aprendí que registra el contenido completo del bloque de código (Script Block) que PowerShell ejecuta en el sistema. Abrí el archivo `Powershell-Operational.evtx` y filtré por el evento `4104`.
+
+<Callout type="success" title="Name of the file">
+  powerview.ps1
+</Callout>
+
+## Task 5
+
+<Callout type="question" title="Task 5">
+  When was this script executed? (UTC)
+</Callout>
+
+<Callout type="hint" title="Hint">
+  Look at the first event in event id 4104 list where script blocks were
+  recorded.
+</Callout>
+
+Con el filtro aplicado para ver solo los eventos `4104` ordené los eventos por la columna `Date and Time` para ver el primer evento y la fecha correspondiente.
+
+![Task 5](@images/writeups/hackthebox/sherlocks/campfire-1/task5.png)
+
+<Callout type="success" title="Timestamp">
+  2024-05-21 03:16:32
+</Callout>
+
+## Task 6
+
+<Callout type="question" title="Task 6">
+  What is the full path of the tool used to perform the actual kerberoasting
+  attack?
+</Callout>
+
+<Callout type="hint" title="Hint">
+  Parse the prefetch files using the PEcmd Tool by Eric Zimmerman. The syntax is
+  Pecmd.exe -d "Path of prefetchArtifacts" --csv . --csvf result.csv. This
+  command will create a CSV called result.csv in your current directory from
+  where you are executing the CLI Tool. Open the CSV file in the Timeline
+  Explorer tool(Another Eric Zimmerman tool), then look for any executables
+  executed around the timeline we have established so far. A certain tool name
+  will catch your eye. Then to get the path, go to the Files Loaded column and
+  double-click the value to get a list of files interacted by the executable. It
+  will also include its path.
+</Callout>
+
+Descargué las herramientas que se indican en la pista, ejecuté `Pecmd.exe`, abrí el archivo `result.csv` con `Timeline Explorer` y di con la herramienta que llama la atención y buscando la información mencionada en la columna `Files Loaded` di con la ruta completa del ejecutable.
+
+![Task 6](@images/writeups/hackthebox/sherlocks/campfire-1/task6.png)
+
+<Callout type="success" title="Full path">
+  C:\Users\Alonzo.spire\Downloads\Rubeus.exe
+</Callout>
+
+## Task 7
+
+<Callout type="question" title="Task 7">
+  When was the tool executed to dump credentials? (UTC)
+</Callout>
+
+<Callout type="hint" title="Hint">
+  Look for the "Last Run" Value in the PEcmd output.
+</Callout>
+
+Dentro de `Timeline Explorer` en la fila donde aparece `rubeus.exe` en la columna `Last Run` se encuentra la fecha en la que se ejecutó la herramienta.
+
+![Task 7](@images/writeups/hackthebox/sherlocks/campfire-1/task7.png)
+
+<Callout type="success" title="Timestamp">
+  2024-05-21 03:18:08
+</Callout>
