@@ -27,7 +27,7 @@ Cambiar el hostname
 Rename-Computer -NewName "DC01" -Restart
 ```
 
-Asignar IP estática
+Configurar IP estática
 
 ```powershell
 New-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress "10.10.10.10" -PrefixLength 24
@@ -178,7 +178,7 @@ $Users = @(
 foreach ($User in $Users) {
     $OUPath = "OU=$($User.Department),OU=Users,OU=Melvin,DC=melvin,DC=lab"
 
-    New-ADUser -Name "$($User.FirstName) $($User.LastName)" -GivenName $User.FirstName -Surname $User.LastName -SamAccountName $User.Username -UserPrincipalName "$($User.Username)@melvin.lab" -Department $User.Department -Title $User.Title -Path $OUPath -AccountPassword $InitialPassword -Enabled $true -ChangePasswordAtLogon $true
+    New-ADUser -Name "$($User.FirstName) $($User.LastName)" -GivenName $User.FirstName -Surname $User.LastName -SamAccountName $User.Username -UserPrincipalName "$($User.Username)@melvin.lab" -Department $User.Department -Title $User.Title -Path $OUPath -AccountPassword $InitialPassword -Enabled $true -ChangePasswordAtLogon $false
 
     Add-ADGroupMember -Identity "GG_$($User.Department)" -Members $User.Username
 }
@@ -224,3 +224,44 @@ New-ADComputer -Name "WS01" -SamAccountName "WS01$" -Path "OU=Workstations,OU=Me
 - **Modo promiscuo**: Denegar
 - **Cable conectado**: Habilitado
 - **Shared Clipboard**: Bidirectional
+- **Nombre de usuario**: `localadmin`
+
+Configurar IP estática
+
+```powershell
+New-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress "10.10.10.101" -PrefixLength 24
+```
+
+Configurar DNS
+
+```powershell
+Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses "10.10.10.10"
+```
+
+Comprobar conectividad con `DC01`
+
+```powershell
+ping 10.10.10.10
+```
+
+Unir `WS01` al dominio
+
+```powershell
+Add-Computer -DomainName "melvin.lab" -Credential (Get-Credential) -Restart
+```
+
+Cuando aparezca la ventana de credenciales, ingresar:
+- Usuario: `MELVIN\Administrator`
+- Contraseña: la contraseña actual de Administrator en DC01.
+
+Renombrar `WS01`
+
+```powershell
+Rename-Computer -NewName "WS01" -Restart
+```
+
+Mover `WS01` a la OU `Workstations`
+
+```powershell
+Get-ADComputer WS01 | Move-ADObject -TargetPath "OU=Workstations,OU=Melvin,DC=melvin,DC=lab"
+```
