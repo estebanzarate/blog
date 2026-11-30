@@ -4,6 +4,7 @@ title: Setup de Windows 11
 description: Instalación de Windows 11 en Virtual Box
 lang: es
 featured: false
+draft: true
 image: ../../images/blog/windows11/windows11.png
 ---
 
