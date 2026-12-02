@@ -600,3 +600,6 @@ Verificar
 ```bash
 sudo /var/ossec/bin/agent_control -l
 ```
+
+## Escenarios
+
