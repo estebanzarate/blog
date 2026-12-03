@@ -28,6 +28,9 @@ const post = defineCollection({
         ])
         .optional(),
       os: z.enum(["linux", "windows"]).optional(),
+      challengeType: z
+        .enum(["web", "pwn", "crypto", "reversing", "misc"])
+        .optional(),
       hints: z.array(z.string()).optional(),
     }),
 });
