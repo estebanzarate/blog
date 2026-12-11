@@ -25,6 +25,7 @@ const post = defineCollection({
           "medium",
           "hard",
           "insane",
+          "intermediate",
         ])
         .optional(),
       os: z.enum(["linux", "windows"]).optional(),

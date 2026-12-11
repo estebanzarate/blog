@@ -8,4 +8,5 @@ draft: false
 
 - [Challenges](./hackthebox/challenges)
 - [Máquinas](./hackthebox/machines)
+- [Pro Labs](./hackthebox/prolabs)
 - [Sherlocks](./hackthebox/sherlocks)

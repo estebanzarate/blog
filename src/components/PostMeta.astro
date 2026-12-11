@@ -63,6 +63,10 @@ const difficultyMap: any = {
     label: "Insane",
     class: "insane",
   },
+  intermediate: {
+    label: "Intermediate",
+    class: "intermediate",
+  },
 };
 
 const osMap: any = {
@@ -81,78 +85,74 @@ const difficulty = data.difficulty && difficultyMap[data.difficulty];
 const os = data.os && osMap[data.os];
 ---
 
-{
-  (platform || difficulty || os) && (
-    <div class="post-meta">
-      <strong>- - -</strong>
-      {platform && (
-        <p>
-          <strong>Plataforma:</strong>
-          <span class={`badge ${platform.class}`}>{platform.label}</span>
-        </p>
-      )}
+{(platform || difficulty || os) && (
+  <div class="post-meta">
+    <strong>- - -</strong>
+    {platform && (
+      <p>
+        <strong>Plataforma:</strong>
+        <span class={`badge ${platform.class}`}>{platform.label}</span>
+      </p>
+    )}
 
-      {os && (
-        <p>
-          <strong>OS:</strong>
-          <span class={`badge ${os.class}`}>{os.label}</span>
-        </p>
-      )}
+    {os && (
+      <p>
+        <strong>OS:</strong>
+        <span class={`badge ${os.class}`}>{os.label}</span>
+      </p>
+    )}
 
-      {difficulty && (
-        <p>
-          <strong>Dificultad:</strong>
-          <span class={`badge ${difficulty.class}`}>{difficulty.label}</span>
-        </p>
-      )}
-      {data.url && (
-        <p>
-          <strong>Url:</strong>
-          <a
-            class="badge badge-url"
-            href={data.url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {data.url}
-          </a>
-        </p>
-      )}
-      {writeupPdf && (
-        <p>
-          <strong>Writeup:</strong>
-          <a class="badge badge-url" href={writeupPdf} download>
-            Descargar
-          </a>
-        </p>
-      )}
-      {reportFile && (
-        <p>
-          <strong>Informe:</strong>
-          <a class="badge badge-url" href={reportFile} download>
-            Descargar
-          </a>
-        </p>
-      )}
-      <strong>- - -</strong>
-    </div>
-  )
-}
-{
-  data.image && (
-    <div class="image-container">
-      <Image
-        src={data.image.src}
-        alt={data.title}
-        width={280}
-        height={200}
-        loading="lazy"
-        class="image"
-        data-no-zoom
-      />
-    </div>
-  )
-}
+    {difficulty && (
+      <p>
+        <strong>Dificultad:</strong>
+        <span class={`badge ${difficulty.class}`}>{difficulty.label}</span>
+      </p>
+    )}
+    {data.url && (
+      <p>
+        <strong>Url:</strong>
+        <a
+          class="badge badge-url"
+          href={data.url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {data.url}
+        </a>
+      </p>
+    )}
+    {writeupPdf && (
+      <p>
+        <strong>Writeup:</strong>
+        <a class="badge badge-url" href={writeupPdf} download>
+          Descargar
+        </a>
+      </p>
+    )}
+    {reportFile && (
+      <p>
+        <strong>Informe:</strong>
+        <a class="badge badge-url" href={reportFile} download>
+          Descargar
+        </a>
+      </p>
+    )}
+    <strong>- - -</strong>
+  </div>
+)}
+{data.image && (
+  <div class="image-container">
+    <Image
+      src={data.image.src}
+      alt={data.title}
+      width={280}
+      height={200}
+      loading="lazy"
+      class="image"
+      data-no-zoom
+    />
+  </div>
+)}
 
 <style>
   .post-meta {
