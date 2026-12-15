@@ -75,6 +75,10 @@ curl -sO https://packages.wazuh.com/4.14/wazuh-install.sh
 sudo bash ./wazuh-install.sh -a
 ```
 
+```bash
+sudo apt install auditd -y
+```
+
 ## ATTACK01
 
 ```bash
