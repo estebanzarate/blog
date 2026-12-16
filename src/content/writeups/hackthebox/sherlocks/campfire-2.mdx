@@ -1,0 +1,88 @@
+---
+type: writeup
+title: Campfire-2
+description: In this very easy Sherlock, players will go through Security logs from the Domain controller. We will work through what to look for to properly identify ASREP Roasting attack activity and to avoid false positives due to the complexity of Active Directory.
+lang: es
+draft: false
+featured: false
+image: ../../../../images/writeups/hackthebox/sherlocks/campfire-2/campfire-2.png
+platform: hackthebox
+url: https://app.hackthebox.com/sherlocks/Campfire-2
+difficulty: veryeasy
+os: windows
+hints: []
+tags: []
+---
+
+Forela's Network is constantly under attack. The security system raised an alert about an old admin account requesting a ticket from KDC on a domain controller. Inventory shows that this user account is not used as of now so you are tasked to take a look at this. This may be an AsREP roasting attack as anyone can request any user's ticket which has preauthentication disabled.
+
+## Task 1
+
+<Callout type="question" title="Task 1">
+  When did the ASREP Roasting attack occur, and when did the attacker request
+  the Kerberos ticket for the vulnerable user?
+</Callout>
+
+Buscando en internet cuál es el evento correspondiente al ataque AS-REP Roasting encuentro que es el 4768 (A Kerberos authentication ticket (TGT) was requested). Primero filtro por el número del evento. Uno de los requisitos es que el usuario objetivo tenga la preautenticación deshabilitada y hay un único evento que tiene el campo `PreAuthType` en `0`. Otros campos también cumplen con las caracteristicas del ataque, como `TicketOptions` en `0x40800010`, `Status` en `0x0` (fue exitoso) y `TicketEncryptionType` en `0x17` (se forzó el cifrado RC4-HMAC).
+
+![Task 1](@images/writeups/hackthebox/sherlocks/campfire-2/task1.png)
+
+<Callout type="success" title="Timestamp">
+  2024-05-29 06:36:40
+</Callout>
+
+<Callout type="question" title="Task 2">
+  Please confirm the User Account that was targeted by the attacker.
+</Callout>
+
+En el mismo evento la cuenta de usuario se ve en el campo `TargetUserName`.
+
+![Task 2](@images/writeups/hackthebox/sherlocks/campfire-2/task2.png)
+
+<Callout type="success" title="User Account">
+  arthur.kyle
+</Callout>
+
+<Callout type="question" title="Task 3">
+  What was the SID of the account?
+</Callout>
+
+El SID se puede ver en el mismo evento en el campo `TargetSid`.
+
+![Task 3](@images/writeups/hackthebox/sherlocks/campfire-2/task3.png)
+
+<Callout type="success" title="SID">
+  S-1-5-21-3239415629-1862073780-2394361899-1601
+</Callout>
+
+<Callout type="question" title="Task 4">
+  It is crucial to identify the compromised user account and the workstation
+  responsible for this attack. Please list the internal IP address of the
+  compromised asset to assist our threat-hunting team.
+</Callout>
+
+<Callout type="hint" title="Hint">
+  Look for the Client Address field in the same event.
+</Callout>
+
+La IP se ve en el campo `IpAddress` en el mismo evento.
+
+![Task 4](@images/writeups/hackthebox/sherlocks/campfire-2/task4.png)
+
+<Callout type="success" title="Internal IP address">
+  172.17.79.129
+</Callout>
+
+<Callout type="question" title="Task 5">
+  We do not have any artifacts from the source machine yet. Using the same DC
+  Security logs, can you confirm the user account used to perform the ASREP
+  Roasting attack so we can contain the compromised account/s?
+</Callout>
+
+Investigando un poco sobre como obtener la cuenta con la que se realizó el ataque se puede hacer la correlación con eventos posteriores para ver si con el TGT obtenido en el evento `4768` se pidio acceso a un servicio.
+
+![Task 5](@images/writeups/hackthebox/sherlocks/campfire-2/task5.png)
+
+<Callout type="success" title="User account">
+  happy.grunwald
+</Callout>
